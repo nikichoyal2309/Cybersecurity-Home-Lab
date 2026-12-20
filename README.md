@@ -14,6 +14,25 @@ This repository serves as a record of my practical learning, experiments, projec
 
 I will continuously update it as I complete new labs and projects.
 
+## Completed Projects
+
+### 01. Linux Firewall Hardening on Xubuntu
+
+Built and secured a Linux virtual machine using
+Oracle VirtualBox and UFW. Validated firewall policies,
+analysed security logs, verified file integrity using
+SHA-256 and tested inbound network restrictions.
+
+**Skills demonstrated:**
+- Linux System Administration
+- Network Security
+- Firewall Configuration
+- Security Log Analysis
+- File Integrity Verification
+- Security Testing and Documentation
+
+[View Project Documentation](./01-linux-lab-setup/README.md)
+
 ## Learning Roadmap
 
 - [ ] Linux Fundamentals

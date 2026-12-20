@@ -47,4 +47,54 @@ I saved the filtered events locally, verified the file contained five lines and 
 
 The host and guest saw different port numbers because of NAT forwarding. Searching for the Windows port in the guest journal would have missed the evidence. I also learned to separate three questions when troubleshooting a connection. Is a service listening? Can traffic reach the guest? What did the firewall do with it?
 
-I kept raw logs and screenshots private. This report includes only the fields needed to explain the findings.
+## Project Evidence
+
+The following screenshots document the security configurations,
+verification procedures and observations from this lab.
+Raw logs remain private, and personal identifiers have been
+removed from the published screenshots.
+
+### 1. Firewall Configuration Verification
+
+![UFW Firewall Status](./screenshots/01-ufw.png)
+
+**Observation:** UFW remained active after reboot, with
+incoming traffic denied by default, outgoing traffic allowed
+and low-level logging enabled.
+
+### 2. SHA-256 Integrity Verification
+
+![SHA-256 Verification](./screenshots/02-checksums.png)
+
+**Observation:** All six selected post-hardening evidence
+files successfully matched their recorded SHA-256 checksums.
+
+### 3. Controlled Inbound Connection Test
+
+![Windows Connection Test](./screenshots/03-timeout.png)
+
+**Observation:** A connection attempt initiated from Windows
+through VirtualBox NAT port forwarding timed out after
+10 seconds with zero bytes received.
+
+### 4. Firewall Log Analysis
+
+![UFW Block Events](./screenshots/04-blocks.png)
+
+**Observation:** UFW recorded blocked TCP SYN packets
+destined for port 8080, confirming that the firewall
+blocked the incoming test traffic.
+
+## Security Validation Summary
+
+| Security Control | Result |
+|---|---|
+| Firewall activation | Passed |
+| Firewall persistence | Passed |
+| Default incoming policy | Deny |
+| Default outgoing policy | Allow |
+| IPv4 and IPv6 global forwarding | Disabled |
+| Outbound HTTPS connectivity | Passed |
+| Controlled inbound blocking | Passed |
+| Evidence integrity verification | Passed |
+| Temporary port forwarding cleanup | Completed |

@@ -43,9 +43,245 @@ The timeout alone could have several causes. The matching guest log showed that 
 
 I saved the filtered events locally, verified the file contained five lines and removed the temporary VirtualBox forwarding rule.
 
-## What I learned
+## Challenges and Troubleshooting
 
-The host and guest saw different port numbers because of NAT forwarding. Searching for the Windows port in the guest journal would have missed the evidence. I also learned to separate three questions when troubleshooting a connection. Is a service listening? Can traffic reach the guest? What did the firewall do with it?
+During the implementation of this project, I encountered
+several configuration, resource management and command-line
+issues. The following scenarios document my investigation,
+corrective actions and verification methods.
+
+### 1. Virtual Machine Performance and Resource Management
+
+**Problem:**  
+I experienced blank screens and system responsiveness issues
+while running the Xubuntu virtual machine.
+
+**Investigation:**  
+I reviewed the physical system specifications and virtual
+machine resource allocation. The host system had 8 GB of RAM
+and HDD-based storage.
+
+**Corrective Action:**
+- Reduced virtual CPU allocation from 2 to 1.
+- Maintained approximately 3 GB of allocated RAM.
+- Reviewed VirtualBox configuration settings.
+
+**Verification:**  
+The virtual machine subsequently operated successfully,
+allowing me to complete the remaining laboratory activities.
+The precise root cause of the earlier instability was not
+conclusively established.
+
+**Key Learning:**  
+Resource allocation and host system limitations should be
+considered when designing virtualized lab environments.
+
+---
+
+### 2. File and Directory Path Troubleshooting
+
+**Problem:**  
+While verifying collected evidence, I encountered the
+following error:
+
+```text
+No such file or directory
+```
+
+**Investigation:**  
+I inspected the working directory, filenames and available
+evidence files using Linux navigation commands.
+
+```bash
+pwd
+ls -lh
+ls -lh hardening-logs/
+```
+
+**Corrective Action:**
+- Verified the current working directory.
+- Navigated to the correct project directory.
+- Checked filenames and relative paths.
+- Identified evidence files that had not yet been generated.
+
+**Verification:**  
+Confirmed the presence of the required files by listing
+the directory contents and inspecting file sizes.
+
+**Key Learning:**  
+Understanding absolute paths, relative paths and directory
+structures is essential for accurate evidence management.
+
+---
+
+### 3. Incorrect Linux Kernel Parameter
+
+**Problem:**  
+While checking IPv6 packet forwarding, I encountered
+a kernel parameter lookup error.
+
+```text
+sysctl: cannot stat /proc/sys/net/ipv6/config/all/forwarding:
+No such file or directory
+```
+
+**Investigation:**  
+I reviewed the parameter syntax and identified that
+`config` had been entered instead of `conf`.
+
+**Incorrect parameter:**
+
+```bash
+net.ipv6.config.all.forwarding
+```
+
+**Correct parameter:**
+
+```bash
+net.ipv6.conf.all.forwarding
+```
+
+**Corrective Action:**
+
+```bash
+sysctl net.ipv4.ip_forward net.ipv6.conf.all.forwarding
+```
+
+**Verification:**
+
+```text
+net.ipv4.ip_forward = 0
+net.ipv6.conf.all.forwarding = 0
+```
+
+Both global IP forwarding settings were confirmed
+to be disabled.
+
+**Key Learning:**  
+Accurate command syntax and careful interpretation of
+error messages are essential when auditing Linux
+kernel configurations.
+
+---
+
+### 4. Incomplete SHA-256 Evidence Collection
+
+**Problem:**  
+The initial post-hardening checksum verification returned
+only three successful results, although six evidence files
+were expected.
+
+**Investigation:**
+
+```bash
+ls -lh hardening-logs/*-after.txt
+ls -lh hardening-logs/
+```
+
+The investigation identified three missing evidence files:
+
+- listening-ports-after.txt
+- ip-forwarding-after.txt
+- https-after.txt
+
+**Corrective Action:**  
+I collected the remaining network and connectivity evidence
+and generated a new checksum manifest while preserving
+the earlier manifest.
+
+```bash
+sha256sum hardening-logs/*-after.txt > hardening-logs/post-hardening-final.sha256
+```
+
+**Verification:**
+
+```bash
+sha256sum -c hardening-logs/post-hardening-final.sha256
+```
+
+All six evidence files successfully matched their
+recorded SHA-256 checksums.
+
+**Key Learning:**  
+Successful checksum verification establishes whether
+listed files match their recorded hashes. Evidence
+completeness must also be verified separately.
+
+---
+
+### 5. Inbound Connectivity and Firewall Troubleshooting
+
+**Problem:**  
+The virtual machine was configured in NAT mode, which
+prevented direct inbound connectivity testing from
+the Windows host under the default configuration.
+
+**Investigation:**  
+I reviewed the VirtualBox network configuration and
+identified the need for a controlled inbound test path.
+
+**Corrective Action:**  
+I configured a temporary VirtualBox NAT port forwarding rule.
+
+| Parameter | Configuration |
+|---|---|
+| Protocol | TCP |
+| Host IP | 127.0.0.1 |
+| Host Port | 18080 |
+| Guest Port | 8080 |
+
+I initiated a connection attempt from Windows PowerShell.
+
+```powershell
+curl.exe --max-time 10 http://127.0.0.1:18080
+```
+
+**Observed Result:**
+
+```text
+curl: (28) Operation timed out after 10000 milliseconds
+with 0 bytes received
+```
+
+**Further Investigation:**  
+Since a connection timeout alone was insufficient to
+determine the cause, I examined the Linux kernel logs.
+
+```bash
+sudo journalctl -k -g "UFW BLOCK.*DPT=8080" -n 5 --no-pager
+```
+
+**Verification:**  
+The firewall logs contained five matching blocked TCP SYN
+entries destined for port 8080, consistent with repeated
+connection attempts during the controlled test.
+
+**Cleanup:**  
+I removed the temporary port forwarding rule after
+completing the validation and retained the active
+firewall configuration.
+
+**Key Learning:**  
+Correlating connection failures with firewall logs helps
+distinguish firewall enforcement from other potential
+connectivity problems.
+
+---
+
+## Troubleshooting Skills Demonstrated
+
+- Virtual machine resource management
+- Linux command-line troubleshooting
+- File and directory investigation
+- Kernel parameter verification
+- Evidence completeness and integrity validation
+- Network connectivity troubleshooting
+- Firewall log analysis
+- Root cause investigation
+- Security configuration validation
+- Technical documentation
+
+## What I learned
 
 ## Project Evidence
 
